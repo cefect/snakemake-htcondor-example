@@ -89,30 +89,44 @@ Running your Snakemake command at the AP requires that you have snakemake and th
 These have been bundled into a conda/mamba environment file called `env.yaml`, and running the commands below assumes you've installed one of these tools.
 For help setting up conda/mamba on the AP, see [this page](https://chtc.cs.wisc.edu/uw-research-computing/conda-installation) for guidance.
 
-To build the environment called 'snakemake-env' (assuming you've installed mamba), run:
 ```bash
-mamba env create -f env.yaml
+#install conda into your shell on the login node
+wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+sh Miniconda3-latest-Linux-x86_64.sh
+
+#say no to hooks. activate manually instead
+eval "$(/home/sbryant8/miniconda3/bin/conda shell.bash hook)"
+
+#clean out propritary conda channels
+rm /home/sbryant8/miniconda3/.condarc
+
+
+cat > ~/.condarc << 'EOF'
+channels:
+  - conda-forge
+  - bioconda
+channel_priority: strict
+EOF
+
+#add mamaba to the base environmnet
+conda install mamba -n base -c conda-forge
+
+```
+
+To build the environment called 'snakey' (assuming you've installed mamba), run:
+```bash
+mamba env create --strict-channel-priority -f env.yaml --name snakey
 ```
 
 Then to activate:
 ```bash
-mamba activate snakemake-env
+conda activate snakey
+
+#check it
+snakemake --version
 ```
 
-Alternatively, you can use `conda` to the same effect, but `conda` is often much slower at resolving software dependencies:
-```bash
-conda env create -f env.yaml
-```
-Then to activate:
-```bash
-conda activate snakemake-env
-```
-
-After running these commands, your shell prompt should indicate you're using the new environment by telling you which is active in parantheses, e.g.:
-```bash
-(snakemake-env) [jhiemstra@ap2002 ~]$
-```
-
+ 
 #### Building the EP's Container Image
 Container images are often used in distributed computing as a self-contained, transportable way to bundle all the dependencies and configuration needed to run a piece of software.
 The most popular container technology is called Docker.
@@ -164,7 +178,7 @@ The downside is that Snakemake will only stay running as long as your terminal s
 Before running the Snakemake command, try inspecting the run file to see how it works -- the two arguments passed to Snakemake are:
 - `--profile profile`: tell Snakemake to use the configuration defined in `profile/config.yaml`
 - `--htcondor-jobdir logs`: tell the HTCondor Snakemake executor that HTCondor logs should be placed in the directory called `logs`.
-> **WARNING:** Your logs directory should exist before running the job! Create the log directory ahead of time with `mkdir -p <name of log dir>`
+> **WARNING:** Your logs directory should exist before running the job! Create the log directory ahead of time with `mkdir -p logs`
 
 You could run the command from the file directly, or you can do:
 ```bash
@@ -181,6 +195,11 @@ This should display each HTCondor job and where it is in its lifetime (e.g. wait
 > **NOTE:** The `condor_watch_q` command only knows about jobs that are already placed with HTCondor.
 > Try refreshing periodically to see new jobs that have been placed.
 
+```bash
+#or look at your history
+condor_history -constraint 'Owner == "sbryant8"' -limit 5
+```
+
 As Snakemake progresses and individual jobs start to finish, you should see new files start filling a new directory called `outputs/`.
 
 To stop Snakemake, you can `ctrl-c`.
@@ -195,7 +214,7 @@ To correlate information between a Snakemake "step" and an HTCondor "job", revie
 You can use this mapping to inspect log files produced by HTCondor and correlate them back with the Snakemake step that was responsible for generating them.
 
 You can also use the Cluster ID to inspect jobs directly with HTCondor:
-```
+```bash
 condor_q <insert a job Cluster ID>
 ```
 
@@ -208,7 +227,7 @@ To work around this, you'll need to run a "Snakemake Long" job, which lets HTCon
 **NOTE:** Running the `run_long.sh` script assumes you have `mamba` installed and built the AP environment it. To use `conda` instead, remove the `--use-mamba` argument from the command.
 
 The command to do this is set up in the `run_long.sh` script.
-It's very similar to the `run_basic.sh` script, except that we tell the Snakemake Long tool which AP environment it should use with the `--conda-env snakemake-env --use-mamba` arguments.
+It's very similar to the `run_basic.sh` script, except that we tell the Snakemake Long tool which AP environment it should use with the `--conda-env snakey --use-mamba` arguments.
 
 The code for this Snakemake long job is located in the file named `snakemake_long.py`.
 If you're building on top of this example, be aware that you may need to edit the python script to fit all your needs.

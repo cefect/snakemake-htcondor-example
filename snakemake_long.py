@@ -79,8 +79,7 @@ def submit_local(snakefile, profile, htcondor_jobdir, conda_env, use_mamba):
 	print("Snakemake management job was submitted with JobID %d.0. Logs can be found in %s" % (submit_result.cluster(), htcondor_jobdir))
 
 """
-The top level function for the script that handles file creation/validation and triggers submission of the
-wrapper job.
+The top level function for the script that handles file creation/validation and triggers submission of the wrapper job.
 """
 def top_main():
 	args = parse_args()

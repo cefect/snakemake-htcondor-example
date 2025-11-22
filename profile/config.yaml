@@ -36,7 +36,7 @@ default-resources:
 
   # Specify your EP container image and the corresponding HTCondor universe to use.
   #
-  # Note requirement for quotes around the image name
+  # DOUBLE QUOTES ARE REQUIRED
   # Put your own image here if you'd like to use a different one.
   container_image: "'docker://jhiemstra/snakemake-dev-image:v1'"
   universe: "container"
