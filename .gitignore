@@ -3,3 +3,7 @@ outputs/
 .snakemake
 
 *.code-workspace
+
+htcondor/logs
+
+htcondor/snakemake

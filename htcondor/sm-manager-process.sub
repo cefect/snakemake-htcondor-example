@@ -1,0 +1,47 @@
+
+JOB_NAME = snake-handler
+JOBID_BASE = $(Cluster)_$(SUBMIT_TIME)_$(JOB_NAME)
+
+
+# run directly on the submit node (no scheduling delay)
+universe              = local
+
+# script to execute (absolute path so submission dir doesn't matter)
+executable            = htcondor/sm-manager-process.sh
+
+# pass job identifier to the script
+arguments             = $(JOBID_BASE)
+
+# do not transfer input/output files (local universe never transfers)
+should_transfer_files = NO         
+
+# copy submit-time environment into the job
+getenv                = true       
+
+# run the job inside the repository root (one level above this submit file)
+initialdir            = $(PWD)
+
+ 
+
+# --- logs on the SUBMIT node (your /home) ---
+LOG_BASE = htcondor/logs/$(JOBID_BASE)
+
+output = $(LOG_BASE)/stdout.log
+error  = $(LOG_BASE)/stderr.log
+log    = $(LOG_BASE)/htcondor.log
+
+#stream the stdout/err to file as job runs
+stream_output = True
+stream_error  = True
+
+# name used by condor_q -batch
+JobBatchName          = $(JOB_NAME)     
+
+
+# Resources -------------------------
+request_cpus   = 1
+request_memory = 512MB
+request_disk   = 512MB
+
+# submit one job
+queue 1               
