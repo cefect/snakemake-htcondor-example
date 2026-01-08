@@ -1,0 +1,41 @@
+# HTCondor submit file: prioritized project test
+# Purpose: verify PrioritizedProjects matching on target machines
+# Behavior: run entrypoint.sh, sleep 30 seconds, exit 0
+# Usage (run from repo root one level above this file):
+#   condor_submit htcon/test.sub
+
+# Submit macro for consistent IDs
+JOBID_BASE              = $(Cluster)_$(SUBMIT_TIME)_tes
+
+universe                = container
+container_image         = docker://alpine:3.19
+# Paths are now relative to the repo root (one level above this .sub)
+executable              = htcon/entrypoint.sh
+arguments               = 30
+
+should_transfer_files   = YES
+when_to_transfer_output = ON_EXIT
+preserve_relative_paths = True
+
+# Inputs
+transfer_input_files    = htcon/entrypoint.sh
+
+# Logs (submit side)
+stream_output           = True
+stream_error            = True
+log                     = htcon/$(JOBID_BASE).log
+output                  = htcon/$(JOBID_BASE).out
+error                   = htcon/$(JOBID_BASE).err
+
+# Resources (intentionally small)
+request_cpus            = 10
+request_memory          = 20GB
+request_disk            = 20GB
+#request_gpus            = 0
+
+# ---- PROJECT TAG (THIS IS WHAT YOU ARE TESTING) ----
++ProjectName = "UWMadison_NelsonInstitute_Tellman"
+
+JobBatchName            = $(JOBID_BASE)
+
+queue 1

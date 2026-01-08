@@ -1,3 +1,9 @@
+
+# Expected runtime per rule: the commands are just cat and echo. 
+# On a local filesystem they’re effectively instantaneous for small text files (milliseconds). 
+# If you run this through HTCondor or another executor, wall time is dominated by scheduling and file transfer overhead; 
+# in that case, a few seconds to minutes per job is normal even though the actual compute is tiny.
+
 import glob
 import os
 

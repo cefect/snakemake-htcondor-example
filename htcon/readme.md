@@ -8,16 +8,8 @@ Created these instead of using the confusing python script
 
 
 ## AP executore
-```bash
-cd /home/sbryant8/LS/09_REPOS/snakemake-htcondor-example
-
-eval "$(/home/sbryant8/miniconda3/bin/conda shell.bash hook)"
-
-conda activate snakey
-
-
-snakemake --dry-run --profile profile --htcondor-jobdir logs
-
+see `./README_cef.md`
+ 
 
 ## EP executor
 ```bash

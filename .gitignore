@@ -7,3 +7,5 @@ outputs/
 htcondor/logs
 
 htcondor/snakemake
+docker_stderror
+docker_stdout
