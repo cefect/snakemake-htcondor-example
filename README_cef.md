@@ -1,3 +1,11 @@
+# CHTC's HTCondor Snakemake Executor Plugin example
+
+see:
+- [gsheet](https://docs.google.com/spreadsheets/d/1V9UqSPr0J4K9LYhPyedhPrigVuu_fHDirzufPMrvEvU/edit?gid=1462776922#gid=1462776922)
+- [plugin CHTC fork](https://github.com/htcondor/snakemake-executor-plugin-htcondor)
+- [example my fork](https://github.com/cefect/snakemake-htcondor-example/tree/cef_implement/htcondor)
+- [official documentation](https://snakemake.github.io/snakemake-plugin-catalog/plugins/executor/htcondor.html)
+
 # setup
 NOTE: this is not a great setup and not really what I have currently. better to install following snakemake official docs. and use miniforge not anaconda
 something like:
@@ -62,7 +70,9 @@ rm -rd logs outputs
 #make sure everything is saved (Ctrl + Alt + S)
 
 #start the snakemake on the AP
-snakemake --profile profile --htcondor-jobdir logs
+snakemake -n --profile profile --htcondor-jobdir logs
+
+snakemake -n --profile profile --htcondor-jobdir logs --shared-fs-usage input-output
 ```
 this is suprsingly slow... mostly jobs sitting in que? 
 `condor_watch_q` doesn't seem to work with this. 
