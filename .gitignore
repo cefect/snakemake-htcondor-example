@@ -4,8 +4,9 @@ outputs/
 
 *.code-workspace
 
-htcondor/logs
+htcon/logs
 
-htcondor/snakemake
+htcon/snakemake
 docker_stderror
 docker_stdout
+

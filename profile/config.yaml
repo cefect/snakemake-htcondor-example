@@ -47,7 +47,7 @@ default-resources:
   # Using values that are needlessly larger than necessary for your jobs can lead to longer
   # queue wait times and lower throughput. Reference the `.log` files produced by HTCondor
   # to see exactly what resources were used by your jobs for fine-tuning.
-  request_disk: "4GB"
+  request_disk: "1GB"
   request_memory: "1GB"
   # Tell HTCondor how many CPUs your job needs (this correlate's to HTCondor's `request_cpus` parameter).
   threads: 1

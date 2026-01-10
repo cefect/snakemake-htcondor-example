@@ -7,7 +7,7 @@ JOBID_BASE = $(Cluster)_$(SUBMIT_TIME)_$(JOB_NAME)
 universe              = local
 
 # script to execute (absolute path so submission dir doesn't matter)
-executable            = htcondor/sm-manager-process.sh
+executable            = htcon/sm-manager-process.sh
 
 # pass job identifier to the script
 arguments             = $(JOBID_BASE)
@@ -24,7 +24,7 @@ initialdir            = $(PWD)
  
 
 # --- logs on the SUBMIT node (your /home) ---
-LOG_BASE = htcondor/logs/$(JOBID_BASE)
+LOG_BASE = htcon/logs/$(JOBID_BASE)
 
 output = $(LOG_BASE)/stdout.log
 error  = $(LOG_BASE)/stderr.log
@@ -40,8 +40,22 @@ JobBatchName          = $(JOB_NAME)
 
 # Resources -------------------------
 request_cpus   = 1
+# Number of CPU cores expected to be used on the submit node (AP).
+# For local-universe jobs, this is advisory and used for admission/policy,
+# not strict isolation. Keep this at 1 for handlers/controllers; increase
+# only if the process genuinely runs parallel code on the AP.
+
 request_memory = 512MB
+# Expected peak RSS on the submit node.
+# Used for matching against the schedd’s advertised memory and for policy
+# checks, not enforced cgroup limits. Set close to observed peak × ~1.5.
+# Typical range for local control jobs is 256MB–1GB.
+
 request_disk   = 512MB
+# Expected local disk footprint on the submit node (logs, small temp files).
+# Matched against the schedd’s Disk advertisement, not your /home quota.
+# Keep small (128–512MB) for AP jobs; if the job writes GB-scale data locally,
+# it likely should not be universe=local.
 
 # submit one job
 queue 1               
