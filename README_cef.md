@@ -60,6 +60,30 @@ dependencies:
 pip install --upgrade --force-reinstall git+https://github.com/htcondor/snakemake-executor-plugin-htcondor.git
 ```
 
+## creating a new AP environment
+its nice if the AP environment matches that of the deploy image (roughly)
+```bash
+# add conda hoooks
+eval "$(/home/sbryant8/miniconda3/bin/conda shell.bash hook)"   
+conda config --set channel_priority strict
+
+# create a new conda environment from your jobs deploy environment
+env_name="usf_events"
+env_file="container/environment.yml"
+
+conda env create --name ${env_name} --file ${env_file}
+```
+
+usually, our containerized jobs layer snakemake  ontop of the conda environment.
+so we echo that pattern here.
+
+```bash
+conda run -n ${env_name} python -m pip install \
+        "snakemake[reports,messaging,pep]==9.6.2" \
+        "pulp<3" \
+        "snakemake-executor-plugin-htcondor @ git+https://github.com/cefect/snakemake-executor-plugin-htcondor@v2026.01.23"
+
+```
 # USAGE
 
 ## general advice
@@ -199,3 +223,8 @@ Must be numeric (string resources are not recognized).
 - `request_disk`: kb!
 
 see [issue](https://github.com/htcondor/snakemake-executor-plugin-htcondor/issues/25)
+
+WARNING: groups will be ignored if there is a flat DAGS
+
+### EP stderr/stdout
+only transferred upong sucessufl completion?
